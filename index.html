@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>AI Tools Hub — Daily Work Toolkit</title>
+  <meta name="description" content="An offline-friendly hub of practical AI tools for daily work: chat, research, writing, coding, audio, and video." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="header" role="banner">
+    <div class="topbar">
+      <div class="brand" aria-label="AI Tools Hub">
+        <span class="logo" aria-hidden="true"></span>
+        <div class="brand-text">
+          <div class="title">AI Tools Hub</div>
+          <div class="subtitle">Most useful AI tools for daily work — curated & practical</div>
+        </div>
+      </div>
+
+      <div class="header-actions" role="group" aria-label="Header controls">
+        <button class="btn btn-ghost" id="toggleTheme" type="button" aria-pressed="false" title="Toggle theme">
+          <span class="icon" aria-hidden="true">☾</span>
+          <span class="btn-text">Theme</span>
+        </button>
+        <button class="btn btn-ghost" id="toggleMotion" type="button" aria-pressed="false" title="Toggle motion">
+          <span class="icon" aria-hidden="true">≋</span>
+          <span class="btn-text">Motion</span>
+        </button>
+        <button class="btn btn-primary" id="exportBtn" type="button" title="Export favorites and notes to a text file">
+          <span class="icon" aria-hidden="true">⤓</span>
+          <span class="btn-text">Export</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-item" data-goto="tools" type="button">Tools</button>
+      <button class="nav-item" data-goto="workflows" type="button">Workflows</button>
+      <button class="nav-item" data-goto="prompts" type="button">Prompt Library</button>
+      <button class="nav-item" data-goto="compare" type="button">Compare</button>
+      <button class="nav-item" data-goto="resources" type="button">Resources</button>
+      <div class="nav-spacer" aria-hidden="true"></div>
+      <button class="nav-item nav-chip" id="focusSearch" type="button" title="Jump to search">⌕ Search</button>
+    </nav>
+
+    <div class="progress" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </header>
+
+  <main id="main" class="main" role="main">
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Pick the right AI tool for the right job.</h1>
+        <p>
+          This page is built for speed: search, filter, favorite, compare — and steal ready-to-use prompts.
+          Works offline (no libraries, no CDNs).
+        </p>
+
+        <div class="hero-grid" role="group" aria-label="Quick actions">
+          <div class="quick">
+            <div class="quick-title">Fast filter</div>
+            <div class="chips" id="categoryChips" aria-label="Category filters"></div>
+          </div>
+
+          <div class="quick">
+            <label class="quick-title" for="search">Search</label>
+            <div class="search">
+              <input id="search" type="search" placeholder="e.g., summarise a PDF, voiceover, video, meeting notes, coding…" autocomplete="off" />
+              <button class="btn btn-ghost" id="clearSearch" type="button" title="Clear search">Clear</button>
+            </div>
+            <div class="hint" id="searchHint">Tip: try “PDF”, “voice”, “video”, “research”, “coding”.</div>
+          </div>
+
+          <div class="quick">
+            <div class="quick-title">Your pins</div>
+            <p class="muted">Star tools you use often. They float to the top and export with notes.</p>
+            <div class="tiny-row">
+              <button class="btn btn-ghost" id="showPinned" type="button" aria-pressed="false">Show pinned only</button>
+              <button class="btn btn-ghost" id="resetState" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tiny muted">
+          Sources are linked in <strong>Resources</strong>. Tool names and links are curated from official pages.
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="section">
+      <div class="section-head">
+        <h2>Tools</h2>
+        <div class="section-meta">
+          <span class="pill" id="resultsCount">0 tools</span>
+          <span class="pill" id="activeFilters">No filters</span>
+        </div>
+      </div>
+
+      <div class="grid" id="toolsGrid" aria-live="polite"></div>
+    </section>
+
+    <section id="workflows" class="section">
+      <div class="section-head">
+        <h2>Daily workflows</h2>
+        <p class="muted">Concrete “do this today” flows (with copy-ready prompts) to speed up work.</p>
+      </div>
+
+      <div class="workflow-grid" id="workflowGrid"></div>
+    </section>
+
+    <section id="prompts" class="section">
+      <div class="section-head">
+        <h2>Prompt library</h2>
+        <p class="muted">
+          Prompts are intentionally short, reusable, and tool-agnostic. Swap the bracketed parts.
+        </p>
+      </div>
+
+      <div class="prompt-controls">
+        <label for="promptTopic" class="sr-only">Prompt topic</label>
+        <select id="promptTopic">
+          <option value="all">All topics</option>
+        </select>
+        <button class="btn btn-ghost" id="copyAllPrompts" type="button">Copy current view</button>
+      </div>
+
+      <div class="prompt-list" id="promptList"></div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="section-head">
+        <h2>Compare tools</h2>
+        <p class="muted">Select up to 4 tools to compare what they’re best at.</p>
+      </div>
+
+      <div class="compare-controls">
+        <div class="compare-selected" id="compareSelected" aria-live="polite"></div>
+        <button class="btn btn-ghost" id="clearCompare" type="button">Clear compare</button>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0">
+        <table class="table" id="compareTable">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Best for</th>
+              <th scope="col">Strengths</th>
+              <th scope="col">Watch outs</th>
+              <th scope="col">Typical outputs</th>
+            </tr>
+          </thead>
+          <tbody id="compareTbody">
+            <tr>
+              <td colspan="5" class="muted">Pick tools (via the “Compare” button on cards).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="resources" class="section">
+      <div class="section-head">
+        <h2>Resources & official links</h2>
+        <p class="muted">
+          Use official pages for up-to-date details, pricing, and policies. This list is intentionally “boring and reliable”.
+        </p>
+      </div>
+
+      <div class="resources" id="resourcesList"></div>
+
+      <div class="callout">
+        <h3>Practical safety note</h3>
+        <p class="muted">
+          Don’t paste sensitive patient data, confidential contracts, or unapproved internal information into any external AI tool unless your organization explicitly allows it and you understand the data policy for that tool.
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="muted">
+        Built as a lightweight offline-friendly reference hub. Customize the tool list in <code>script.js</code>.
+      </div>
+      <div class="tiny muted">
+        © <span id="year"></span> — AI Tools Hub
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div class="modal-title">
+          <h3 id="modalTitle">Tool</h3>
+          <div class="tiny muted" id="modalTags"></div>
+        </div>
+        <button class="btn btn-ghost" id="modalClose" type="button" data-close="1" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <a class="btn btn-primary" id="modalVisit" href="#" target="_blank" rel="noopener">Open official site</a>
+        <button class="btn btn-ghost" id="modalCopy" type="button">Copy quick prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
